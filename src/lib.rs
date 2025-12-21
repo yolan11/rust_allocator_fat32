@@ -24,6 +24,7 @@ pub mod error;
 pub mod boot;
 pub mod fat;
 pub mod dir;
+pub mod io;
 
 // Ré-exports publics
 pub use error::{Fat32Error, Result};
