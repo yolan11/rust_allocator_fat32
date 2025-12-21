@@ -1,19 +1,17 @@
 #![no_std]
 
-#[cfg(test)]
-extern crate std;
+extern crate alloc;
 
-///Fonction pour valider la construction en no_std
-pub fn answer() -> u32 {
-    42
-}
+use linked_list_allocator::LockedHeap;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[global_allocator]
+static ALLOCATOR: LockedHeap = LockedHeap::empty();
 
-    #[test]
-    fn answer_is_correct() {
-    	assert_eq!(answer(), 42);
-    }
-}
+// Modules
+pub mod error;
+pub mod boot;
+pub mod fat;
+pub mod dir;
+
+// Ré-exports publics
+pub use error::{Fat32Error, Result};
