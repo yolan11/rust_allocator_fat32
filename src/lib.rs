@@ -1,6 +1,6 @@
 #![no_std]
+#![feature(alloc_error_handler)]
 
-#[cfg(not(test))]
 extern crate alloc;
 
 #[cfg(not(test))]
@@ -9,6 +9,15 @@ use linked_list_allocator::LockedHeap;
 #[cfg(not(test))]
 #[global_allocator]
 static ALLOCATOR: LockedHeap = LockedHeap::empty();
+
+#[cfg(not(test))]
+use core::alloc::Layout;
+
+#[cfg(not(test))]
+#[alloc_error_handler]
+fn alloc_error(_layout: Layout) -> ! {
+    loop {}
+}
 
 // Modules
 pub mod error;
