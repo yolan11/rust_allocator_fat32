@@ -3,19 +3,19 @@ use core::ptr;
 
 /// Structure représentant un cache de slab pour la gestion efficace de la mémoire.
 pub struct SlabCache {
-    /// taille de chaque bloc en bytes
+    // taille de chaque bloc en bytes
     block_size: usize,
 
-    /// pointeur vers le début de la liste libre
+    // pointeur vers le début de la liste libre
     free_list: Option<*mut u8>,
 
-    /// nombre total de blocs dans le cache
+    // nombre total de blocs dans le cache
     total_blocks: usize,
 
-    /// nombre de blocs actuellement utilisés
+    // nombre de blocs actuellement utilisés
     used_blocks: usize,
 
-    /// pointeur vers le debut de la mémoire allouée pour le cache
+    // pointeur vers le debut de la mémoire allouée pour le cache
     #[allow(dead_code)]
     backing_memory: *mut u8,
 }
@@ -24,7 +24,7 @@ pub struct SlabCache {
 impl SlabCache {
     /// Initialise une nouvelle instance de SlabCache.
     pub fn new(block_size: usize, memory: *mut u8, memory_size: usize) -> Self {
-        /// Vérifie que la taille du bloc est suffisante pour stocker un pointeur.
+        // Vérifie que la taille du bloc est suffisante pour stocker un pointeur.
         assert!(
             block_size >= core::mem::size_of::<*mut u8>(),
             "Block_size ({}) must be at least {} bytes to store a pointer",
@@ -32,14 +32,14 @@ impl SlabCache {
             core::mem::size_of::<*mut u8>()
         );
 
-        /// Calcule le nombre total de blocs pouvant être alloués dans la mémoire donnée.
+        // Calcule le nombre total de blocs pouvant être alloués dans la mémoire donnée.
         let total_blocks = memory_size / block_size;
 
 
-        /// Initialise la free list en chaînant les blocs de mémoire.
+        // Initialise la free list en chaînant les blocs de mémoire.
         let free_list = if total_blocks > 0 {
             unsafe {
-                self::initialize_free_list(memory, block_size, total_blocks)
+                Self::initialize_free_list(memory, block_size, total_blocks)
             }
         } else {
             None
@@ -64,24 +64,24 @@ impl SlabCache {
             return None;
         }
 
-        /// Chaîne les blocs de mémoire.
+        // Chaîne les blocs de mémoire.
         for i in 0..total_blocks {
-            /// Calcule l'adresse du bloc courant.
+            // Calcule l'adresse du bloc courant.
             let current_block = memory.add(i * block_size);
 
-            /// Calcule l'adresse du bloc suivant ou null si c'est le dernier bloc.
+            // Calcule l'adresse du bloc suivant ou null si c'est le dernier bloc.
             let next_block = if i + 1 < total_blocks {
                 memory.add((i +1) * block_size)
             } else {
                 ptr::null_mut()
             };
 
-            /// Stocke le pointeur vers le bloc suivant dans le bloc courant.
+            // Stocke le pointeur vers le bloc suivant dans le bloc courant.
             let current_as_ptr = current_block as *mut *mut u8;
             *current_as_ptr = next_block;
         }
 
-        /// Retourne le pointeur vers le premier bloc.
+        // Retourne le pointeur vers le premier bloc.
         Some(memory)
     }
 
@@ -135,7 +135,7 @@ mod tests {
     #[test]
     fn test_cache_creation() {
         let mut backing = [0u8; 1024];
-        let cache = SlabCache::new(64, backing.as.mut_ptr(), 1024);
+        let cache = SlabCache::new(64, backing.as_mut_ptr(), 1024);
 
         assert_eq!(cache.block_size(), 64);
         assert_eq!(cache.capacity(), 16);
@@ -167,3 +167,4 @@ mod tests {
 
         assert!(cache.free_list.is_some());
     }
+}
