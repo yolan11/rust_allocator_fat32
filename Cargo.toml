@@ -15,3 +15,7 @@ bitflags = { version = "2.4", default-features = false }
 opt-level = "z"      
 lto = true          
 codegen-units = 1
+
+[features]
+default = ["std"]
+std = []
